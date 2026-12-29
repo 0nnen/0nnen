@@ -23,7 +23,7 @@ if (!is_dir($out)) mkdir($out, 0755, true);
 require "$port/inc/portfolio.php"; // label(), wideUrl(), ECLATS, ECLAT_FORMES
 
 const INK = '#013E37', CREAM = '#F5F6EF', NIGHT = '#011E1A', ROSE = '#E0295F', ROSE_CLAIR = '#FF5C8A';
-const SITE = 'https://mrebecca.net', MAIL = 'mathias.rebecca2@gmail.com', W = 1200;
+const SITE = 'https://mrebecca.net', W = 1200;
 
 // ── Données du portfolio ──────────────────────────────────────
 $js = file_get_contents("$port/js/data.js");
@@ -76,13 +76,16 @@ $extra
  * 4 px ($px de large si elle partage sa rangée) : le compte reste rond, ce
  * qui évite les traits entre les morceaux (sauf parfois à 125 ou 150 %).
  */
-const LARGEUR = 846, COLS = [280, 284, 282], LIENS = [168, 172, 168, 172, 166];
+const LARGEUR = 846, COLS = [280, 284, 282];
 function part(int $px): string { return round($px / LARGEUR * 100 + .0004, 3) . '%'; }
 function svg(string $name, int $w, int $h, string $title, string $body, int $px = LARGEUR): void {
-    global $out;
+    global $out, $FICHIERS;
     $hp = 4 * (int)round($h * LARGEUR / W / 4);
     $s = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"$px\" height=\"$hp\" viewBox=\"0 0 $w $h\" preserveAspectRatio=\"none\" role=\"img\" aria-label=\"" . x($title) . "\"><title>" . x($title) . "</title>$body</svg>\n";
-    file_put_contents("$out/$name", $s);
+    // empreinte dans le nom : GitHub garde les images en cache, une version
+    // modifiée doit changer d'adresse pour s'afficher tout de suite
+    $f = $FICHIERS[$name] = basename($name, '.svg') . '-' . substr(md5($s), 0, 8) . '.svg';
+    file_put_contents("$out/$f", $s);
     printf("%-28s %4d Ko\n", $name, strlen($s) / 1024);
 }
 function fond(string $c, int $w, int $h): string { return "<rect width=\"$w\" height=\"$h\" fill=\"$c\"/>"; }
@@ -291,7 +294,6 @@ $cards[] = ['lvl-all.svg', SITE . '/en/#projects', 'All my projects on mrebecca.
 $Y += (int)ceil(count($cards) / 3) * $CH;
 // rangée incomplète : cases vides, le fond reste continu
 while (count($cards) % 3) { $k = count($cards); $f = "vide-$k.svg"; svg($f, $CW, $CH, '', $cadre($k, '', ''), COLS[$k % 3]); $cards[] = [$f, SITE . '/en/#projects', '']; }
-foreach (glob("$out/{lvl,vide}-*.svg", GLOB_BRACE) as $f) if (!in_array(basename($f), array_column($cards, 0), true)) { unlink($f); echo 'retiré : ' . basename($f) . "\n"; }
 
 // ══════════════════════════════════════════════════════════════
 // 5. BANDEAU DES JEUX, incliné entre la crème et le vert
@@ -342,7 +344,7 @@ foreach (glob("$out/{lvl,vide}-*.svg", GLOB_BRACE) as $f) if (!in_array(basename
 // 7. CONTINUE ? : le contact du site
 // ══════════════════════════════════════════════════════════════
 (function () {
-    $H = 610; $css = ''; $fs = 196; $mot = 'CONTINUE ?'; $xx = (W - large($mot, $fs)) / 2; $l = '';
+    $H = 556; $css = ''; $fs = 196; $mot = 'CONTINUE ?'; $xx = (W - large($mot, $fs)) / 2; $l = '';
     foreach (chars($mot) as $k => $c) {
         if ($c !== ' ') { $css .= ".w$k{animation:vague 1.8s ease-in-out " . ($k * .07) . 's infinite}'; $l .= "<g class=\"w$k\"><text x=\"" . round($xx, 1) . "\" y=\"346\" class=\"d\" font-size=\"$fs\" fill=\"" . INK . "\">$c</text></g>"; }
         $xx += large($c, $fs);
@@ -354,29 +356,22 @@ foreach (glob("$out/{lvl,vide}-*.svg", GLOB_BRACE) as $f) if (!in_array(basename
         . '<rect x="' . ($x0 + 132) . "\" y=\"93\" width=\"$dw\" height=\"40\" fill=\"none\" stroke=\"" . INK . '" stroke-width="2"/>'
         . '<g fill="#1E9E5A">' . implode('', array_map(fn($c) => '<circle ' . $c . ' cx="' . ($x0 + 158) . '" cy="113" r="7"/>', ['class="o"', 'class="o o2"', ''])) . '</g>'
         . '<text x="' . ($x0 + 178) . '" y="120" class="m" font-size="19" fill="' . INK . "\">$dispo</text>"
-        . $l . '<g class="b" font-size="25" text-anchor="middle" fill="' . INK . '"><text x="600" y="418">Game dev, web, jam collaboration:</text><text x="600" y="452">I am open to all creative conversations.</text></g>'
-        . bouton(400, 492, 400, 74, MAIL, INK, CREAM, ROSE, 22)
-        . grappe('salut', 36, 62, .85, INK) . grappe('contact', 880, 372, 1, INK) . mascotte(84, 384, 206, 'class="mas"'));
-    // liens : une rangée de cases, le fond crème continue
-    foreach ([['portfolio', 'Portfolio', INK, CREAM, ROSE], ['mail', 'E-mail', CREAM, INK, INK], ['linkedin', 'LinkedIn', CREAM, INK, INK], ['itch', 'itch.io', CREAM, INK, INK], ['onnen', 'onnen.games', CREAM, INK, INK]] as $k => [$f, $t, $bg, $fg, $o])
-        svg("btn-$f.svg", 240, 116, $t, style() . fond(CREAM, 240, 116) . bouton(16, 18, 201, 60, $t, $bg, $fg, $o, 22), LIENS[$k]);
+        . $l . '<g class="b" font-size="25" text-anchor="middle" fill="' . INK . '"><text x="600" y="430">Game dev, web, jam collaboration:</text><text x="600" y="464">I am open to all creative conversations.</text></g>'
+        . grappe('salut', 36, 62, .85, INK) . grappe('contact', 900, 372, .9, INK) . mascotte(90, 372, 186, 'class="mas"'));
+    // liens : une rangée de trois cases, le fond crème continue
+    foreach ([['portfolio', 'Portfolio', INK, CREAM, ROSE], ['itch', 'itch.io', CREAM, INK, INK], ['onnen', 'onnen.games', CREAM, INK, INK]] as $k => [$f, $t, $bg, $fg, $o])
+        svg("btn-$f.svg", 400, 142, $t, style() . fond(CREAM, 400, 142) . bouton([68, 47, 26][$k], 14, 300, 76, $t, $bg, $fg, $o, 26), COLS[$k]);
 })();
 
 // ══════════════════════════════════════════════════════════════
-// 8. PIED DE PAGE
-// ══════════════════════════════════════════════════════════════
-svg('footer.svg', W, 84, 'Mathias Rebecca, France, Paris, remote', style() . fond(INK, W, 84)
-    . '<g class="m" font-size="19" fill="' . CREAM . '"><text x="48" y="49">© ' . date('Y') . ' Mathias Rebecca</text><text x="1152" y="49" text-anchor="end">France · Paris · Remote</text></g>');
-
-// ══════════════════════════════════════════════════════════════
-// 9. README.md : une seule page continue
+// 8. README.md : une seule page continue
 // ──────────────────────────────────────────────────────────────
 // Aucun espace entre les balises (retours à la ligne à l'intérieur des
 // chevrons) et align="top" : les images se touchent sans trait clair.
 // Bandeau des compétences en haut et Etheria's End absent des cartes :
 // choix faits sur GitHub en octobre 2026.
 // ══════════════════════════════════════════════════════════════
-$S = SITE . '/en/'; $M = 'mailto:' . MAIL; $SN = 'https://raw.githubusercontent.com/0nnen/0nnen/output/snake.svg';
+$S = SITE . '/en/'; $SN = 'https://raw.githubusercontent.com/0nnen/0nnen/output/serpent.svg';
 $blocs = [
     [$S, 'assets/marquee-skills.svg', '100%', 'Unity, Unreal Engine, C#, C++, Game Design, Level Design, React, WebGL, Game Jams'],
     [$S, 'assets/header.svg', '100%', 'Mathias REBECCA, game and web developer based in France. Unity, Unreal Engine, C#, C++, web.'],
@@ -387,11 +382,14 @@ array_push($blocs,
     ["{$S}#projects", 'assets/marquee-levels.svg', '100%', 'All the games'],
     ["{$S}#skills", 'assets/inventory.svg', '100%', 'The toolbox. Engines: Unity, Unreal Engine, WebGL, Shader Graph, Blueprint, GAS, UI/UX. Languages: C#, C++, JavaScript, SQL, PHP, MySQL, Python, HLSL, HTML5 / CSS3. Web and tools: React, Next.js, Node.js, Supabase, Firebase, Tailwind, Figma, Blender, Aseprite, Rider, Git, GitHub Actions.'],
     ['https://github.com/0nnen?tab=repositories', $SN, '100%', 'Contribution graph eaten by an arcade snake'],
-    [$M, 'assets/continue.svg', '100%', 'Continue? Available now: full-time, contract, work-study. ' . MAIL],
-    [$S, 'assets/btn-portfolio.svg', part(LIENS[0]), 'Portfolio'], [$M, 'assets/btn-mail.svg', part(LIENS[1]), 'E-mail'],
-    ['https://www.linkedin.com/in/mathias-rebecca', 'assets/btn-linkedin.svg', part(LIENS[2]), 'LinkedIn'],
-    ['https://onnen.itch.io', 'assets/btn-itch.svg', part(LIENS[3]), 'itch.io'], ['https://onnen.games', 'assets/btn-onnen.svg', part(LIENS[4]), 'onnen.games'],
-    [$S, 'assets/footer.svg', '100%', 'Mathias Rebecca. France, Paris, remote.']);
+    ["{$S}#contact", 'assets/continue.svg', '100%', 'Continue? Available now: full-time, contract, work-study.'],
+    [$S, 'assets/btn-portfolio.svg', part(COLS[0]), 'Portfolio'],
+    ['https://onnen.itch.io', 'assets/btn-itch.svg', part(COLS[1]), 'itch.io'],
+    ['https://onnen.games', 'assets/btn-onnen.svg', part(COLS[2]), 'onnen.games']);
+foreach ($blocs as &$b) if (str_starts_with($b[1], 'assets/')) $b[1] = 'assets/' . $FICHIERS[basename($b[1])];
+unset($b);
+// le dossier assets/ est entièrement généré : les versions précédentes partent
+foreach (glob("$out/*.svg") as $f) if (!in_array(basename($f), $FICHIERS, true)) unlink($f);
 $md = "<!-- Généré par tools/generate.php : modifier le script plutôt que ce fichier. -->\n<p align=\"center\"";
 foreach ($blocs as [$u, $src, $w, $alt]) $md .= "\n><a href=\"" . x($u) . '"><img src="' . x($src) . "\" width=\"$w\" align=\"top\" alt=\"" . x($alt) . '"></a';
 file_put_contents("$root/README.md", "$md\n></p>\n");

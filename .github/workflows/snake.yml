@@ -22,13 +22,13 @@ jobs:
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/snake.svg?color_snake=#FF5C8A&color_dots=#0B4A42,#1F6B5E,#5FA08F,#A9CDBD,#F5F6EF
+            dist/serpent.svg?color_snake=#FF5C8A&color_dots=#0B4A42,#1F6B5E,#5FA08F,#A9CDBD,#F5F6EF
 
       # Fond vert du profil derrière le graphe, à la taille d'affichage du README
       - name: Fond
         run: |
-          sudo sed -i -E '1s|<svg viewBox="([^"]*)"[^>]*>|<svg viewBox="\1" width="846" height="184" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><rect x="-99" y="-99" width="2000" height="600" fill="#013E37"/>|' dist/snake.svg
-          grep -q 'width="846"' dist/snake.svg
+          sudo sed -i -E '1s|<svg viewBox="([^"]*)"[^>]*>|<svg viewBox="\1" width="846" height="184" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><rect x="-99" y="-99" width="2000" height="600" fill="#013E37"/>|' dist/serpent.svg
+          grep -q 'width="846"' dist/serpent.svg
 
       - uses: crazy-max/ghaction-github-pages@v4
         with:
