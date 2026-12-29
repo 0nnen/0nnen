@@ -73,8 +73,8 @@ $extra
 
 /**
  * GitHub affiche le README sur 846 px. Chaque image y mesure un multiple de
- * 4 px ($px de large si elle partage sa rangée) : le compte reste rond quand
- * l'écran est à 125 ou 150 %, donc aucun trait clair entre deux morceaux.
+ * 4 px ($px de large si elle partage sa rangée) : le compte reste rond, ce
+ * qui évite les traits entre les morceaux (sauf parfois à 125 ou 150 %).
  */
 const LARGEUR = 846, COLS = [280, 284, 282], LIENS = [168, 172, 168, 172, 166];
 function part(int $px): string { return round($px / LARGEUR * 100 + .0004, 3) . '%'; }
@@ -198,7 +198,7 @@ function defile(array $mots, float $fs, float $y, string $c, string $rose, float
     $H = 690;
     $css = '.n1{animation:monte .8s cubic-bezier(.2,.8,.2,1) .1s both}.n2{animation:monte .8s cubic-bezier(.2,.8,.2,1) .25s both}.n3{animation:monte .8s cubic-bezier(.2,.8,.2,1) .45s both}.cur{animation:clig 1.1s steps(1) infinite}';
     // machine à écrire : une ligne à la fois
-    $tw = $data['TW_EN']; $per = 3.6; $tot = $per * count($tw); $fs = 22; $y = 438; $ecr = '';
+    $tw = $data['TW_EN']; $per = 3.6; $tot = $per * count($tw); $fs = 19; $y = 438; $ecr = '';
     foreach ($tw as $k => $l) {
         $n = count(chars($l)); $w = round(monoW($l, $fs), 1);
         $a = $k * $per / $tot * 100; $b = ($k * $per + 1.5) / $tot * 100; $c = (($k + 1) * $per - .25) / $tot * 100;
