@@ -1,7 +1,7 @@
 <!-- Généré par tools/generate.php : modifier le script plutôt que ce fichier. -->
 <p align="center"
 ><a href="https://mrebecca.net/en/"><img src="assets/marquee-skills-1a1a0acf.svg" width="100%" align="top" alt="Unity, Unreal Engine, C#, C++, Game Design, Level Design, React, WebGL, Game Jams"></a
-><a href="https://mrebecca.net/en/"><img src="assets/header-84e6b8a3.svg" width="100%" align="top" alt="Mathias REBECCA, game and web developer based in France. Unity, Unreal Engine, C#, C++, web."></a
+><a href="https://mrebecca.net/en/"><img src="assets/header-fec97c9b.svg" width="100%" align="top" alt="Mathias REBECCA, game and web developer based in France. Unity, Unreal Engine, C#, C++, web."></a
 ><a href="https://mrebecca.net/en/#projects"><img src="assets/title-levels-da7939e3.svg" width="100%" align="top" alt="My projects. Click a card to open its page."></a
 ><a href="https://mrebecca.net/en/projects/birthday-survivor/"><img src="assets/lvl-birthday-survivor-6842d760.svg" width="33.097%" align="top" alt="Birthday Survivor. Voxel survivor-roguelike on a 6-biome gift cube · up to 2,048 enemies."></a
 ><a href="https://mrebecca.net/en/projects/onnen-games/"><img src="assets/lvl-onnen-games-3cfce2fa.svg" width="33.57%" align="top" alt="Onnen.Games. Free game hub: solo, with friends &amp; parties · Leaderboards."></a

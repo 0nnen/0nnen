@@ -211,7 +211,7 @@ function defile(array $mots, float $fs, float $y, string $c, string $rose, float
               . "<g class=\"c$k\"><rect class=\"cur\" x=\"" . (52 + $w) . '" y="' . ($y - 19) . '" width="11" height="25" fill="' . ROSE . '"/></g></g>';
     }
     // mur : trois colonnes qui défilent en boucle, une sur deux à l'envers
-    $cols = [['horde', 'cathy', 'overdrive', 'angrycats', 'tropical'], ['etheria', 'marble', 'voxel', 'menu-joueur', 'drip'], ['planeur', 'biomes', 'onnen', 'nigauland']];
+    $cols = [['horde', 'cathy', 'overdrive', 'angrycats', 'tropical'], ['etheria', 'marble', 'voxel', 'drip'], ['planeur', 'biomes', 'onnen', 'nigauland']];
     $vw = 196; $vh = 147; $g = 16; $mur = '';
     foreach ($cols as $k => $col) {
         $v = ''; $L = count($col) * ($vh + $g);
